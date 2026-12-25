@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aaron256 · pixel pup</title>
+  <style>
+    :root {
+      --bg: #F4F1EA;
+      --ink: #2B2A27;
+      --border: #CFC8B8;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1C1D1B;
+        --ink: #EEEBE3;
+        --border: #383B36;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+    .frame {
+      width: min(860px, 100%);
+      max-height: calc(100vh - 48px);
+      aspect-ratio: 840 / 420;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      image-rendering: pixelated;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame"><canvas id="box" width="840" height="420"></canvas></div>
+  <script>
+    const SPRITES = {
+      walk1: [
+        "...........######.......",
+        ".........##oooooo##.....",
+        "........#oo##oooooo#....",
+        "........#o####ooo#o#....",
+        "........#o####ooo#oo###.",
+        "..##....#oo###oooooo###.",
+        ".#oo#...#ooo##ooooooo##.",
+        ".#ooo####oooooooooooo#..",
+        "..#oooooooooooooo####...",
+        "..#ooooooooooooooo#.....",
+        "...#ooooooooooooo#......",
+        "...#ooooooooooooo#......",
+        "....##oo#####oo##.......",
+        "...#oo##ooooo##oo#......",
+        "...#oo#.......#oo#......",
+        "...###.........###......"
+      ],
+      walk2: [
+        "........................",
+        "...........######.......",
+        ".........##oooooo##.....",
+        "........#oo##oooooo#....",
+        "........#o####ooo#o#....",
+        "...##...#o####ooo#oo###.",
+        "..#oo#..#oo###oooooo###.",
+        "..#ooo###ooo##ooooooo##.",
+        "..#oooooooooooooooooo#..",
+        "..#oooooooooooooo####...",
+        "...#oooooooooooooo#.....",
+        "...#ooooooooooooo#......",
+        "....###o#####o###.......",
+        ".....#o#.....#o#........",
+        ".....#o#.....#o#........",
+        ".....###.....###........"
+      ],
+      walk3: [
+        "...........######.......",
+        ".........##oooooo##.....",
+        "........#oo##oooooo#....",
+        "........#o####ooo#o#....",
+        "........#o####ooo#oo###.",
+        ".##.....#oo###oooooo###.",
+        "#oo#....#ooo##ooooooo##.",
+        "#oooo####oooooooooooo#..",
+        ".#ooooooooooooooo####...",
+        "..#ooooooooooooooo#.....",
+        "...#ooooooooooooo#......",
+        "...#ooooooooooooo#......",
+        "....##oo#####oo##.......",
+        ".....##oo#o#oo##........",
+        "......#oo#.#oo#.........",
+        "......###...###........."
+      ],
+      sit1: [
+        "...........######.......",
+        ".........##oooooo##.....",
+        "........#oo##oooooo#....",
+        "........#o####ooo#o#....",
+        "........#o####ooo#oo###.",
+        "........#oo###oooooo###.",
+        "........#ooo##ooooooo##.",
+        ".........#ooooooooooo#..",
+        "....##....#oooooo####...",
+        "...#oo#..#oooooooo#.....",
+        "...#ooo##ooooooooo#.....",
+        "....#ooooooooooooo#.....",
+        ".....#ooooooooooo#......",
+        ".....#oooo#oooooo#......",
+        ".....##ooo#ooooo##......",
+        "......###########......."
+      ],
+      sit2: [
+        "...........######.......",
+        ".........##oooooo##.....",
+        "........#oo##oooooo#....",
+        "........#o####ooooo#....",
+        "........#o####oo##oo###.",
+        "........#oo###oooooo###.",
+        "........#ooo##ooooooo##.",
+        "...##....#ooooooooooo#..",
+        "..#oo#....#oooooo####...",
+        "..#ooo###ooooooooo#.....",
+        "...#oooooooooooooo#.....",
+        "....#ooooooooooooo#.....",
+        ".....#ooooooooooo#......",
+        ".....#oooo#oooooo#......",
+        ".....##ooo#ooooo##......",
+        "......###########......."
+      ]
+    };
+
+    const canvas = document.getElementById('box');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    const SCALE = 4;
+
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    function getColors() {
+      return darkQuery.matches
+        ? { bg: '#1C1D1B', ink: '#EEEBE3', subtle: 'rgba(238,235,227,0.22)' }
+        : { bg: '#F4F1EA', ink: '#2B2A27', subtle: 'rgba(43,42,39,0.20)' };
+    }
+
+    const pup = {
+      x: W / 2,
+      y: H / 2 + 24,
+      targetX: W / 2 + 120,
+      targetY: H / 2 + 24,
+      facing: 1,
+      state: 'wander',
+      timer: 1.5,
+      anim: 0
+    };
+
+    const ripples = [];
+    const dusts = [];
+
+    function pickRandom() {
+      pup.targetX = 72 + Math.random() * (W - 144);
+      pup.targetY = 92 + Math.random() * (H - 124);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = Math.max(58, Math.min(W - 58, (e.clientX - r.left) * (W / r.width)));
+      const y = Math.max(76, Math.min(H - 24, (e.clientY - r.top) * (H / r.height)));
+      pup.targetX = x;
+      pup.targetY = y;
+      pup.state = 'chase';
+      ripples.push({ x, y, life: 0.7, max: 0.7 });
+    });
+
+    function drawSprite(grid, cx, bottomY, flipX, ink, bg) {
+      const rows = grid.length;
+      const cols = grid[0].length;
+      const sx = Math.round(cx - (cols * SCALE) / 2);
+      const sy = Math.round(bottomY - rows * SCALE);
+
+      ctx.save();
+      if (flipX) {
+        ctx.translate(cx * 2, 0);
+        ctx.scale(-1, 1);
+      }
+      for (let r = 0; r < rows; r++) {
+        const row = grid[r];
+        for (let c = 0; c < cols; c++) {
+          const ch = row[c];
+          if (ch === '#') {
+            ctx.fillStyle = ink;
+            ctx.fillRect(sx + c * SCALE, sy + r * SCALE, SCALE, SCALE);
+          } else if (ch === 'o') {
+            ctx.fillStyle = bg;
+            ctx.fillRect(sx + c * SCALE, sy + r * SCALE, SCALE, SCALE);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      const { bg, ink, subtle } = getColors();
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      for (const rp of ripples) {
+        const t = 1 - rp.life / rp.max;
+        ctx.save();
+        ctx.globalAlpha = rp.life / rp.max;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, 4 + t * 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const d of dusts) {
+        ctx.save();
+        ctx.globalAlpha = (d.life / d.max) * 0.5;
+        ctx.fillStyle = ink;
+        ctx.fillRect(Math.round(d.x), Math.round(d.y), 3, 3);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = subtle;
+      ctx.fillRect(Math.round(pup.x - 24), Math.round(pup.y - 2), 48, 3);
+
+      let frame = SPRITES.sit1;
+      if (pup.state === 'chase' || pup.state === 'wander') {
+        const rate = pup.state === 'chase' ? 11 : 6.5;
+        const seq = [SPRITES.walk1, SPRITES.walk2, SPRITES.walk3, SPRITES.walk2];
+        const idx = Math.abs(Math.floor(pup.anim * rate)) % seq.length;
+        frame = seq[idx];
+      } else {
+        frame = (pup.anim % 2.8) > 2.45 ? SPRITES.sit2 : SPRITES.sit1;
+      }
+
+      drawSprite(frame, pup.x, pup.y, pup.facing < 0, ink, bg);
+    }
+
+    let last = null;
+    function tick(now) {
+      if (last === null) last = now;
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+      last = now;
+      pup.anim += dt;
+
+      if (pup.state === 'chase' || pup.state === 'wander') {
+        const dx = pup.targetX - pup.x;
+        const dy = pup.targetY - pup.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = pup.state === 'chase' ? 210 : 72;
+
+        if (dist > 5) {
+          if (Math.abs(dx) > 1.5) pup.facing = dx >= 0 ? 1 : -1;
+          pup.x += (dx / dist) * speed * dt;
+          pup.y += (dy / dist) * speed * dt;
+          if (pup.state === 'chase' && Math.random() < dt * 10) {
+            dusts.push({ x: pup.x - pup.facing * 20, y: pup.y - 4, life: 0.45, max: 0.45 });
+          }
+        } else {
+          pup.state = 'sit';
+          pup.timer = 1.8 + Math.random() * 2.2;
+        }
+      } else {
+        pup.timer -= dt;
+        if (pup.timer <= 0) {
+          pickRandom();
+          pup.state = 'wander';
+        }
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        ripples[i].life -= dt;
+        if (ripples[i].life <= 0) ripples.splice(i, 1);
+      }
+      for (let i = dusts.length - 1; i >= 0; i--) {
+        dusts[i].life -= dt;
+        dusts[i].y -= 10 * dt;
+        if (dusts[i].life <= 0) dusts.splice(i, 1);
+      }
+
+      render();
+      requestAnimationFrame(tick);
+    }
+
+    render();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
