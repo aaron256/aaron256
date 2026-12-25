@@ -1,7 +1,7 @@
 [
   {
     "type": "normal",
-    "fileName": "assets/profile-3d-light.svg",
+    "fileName": "vellum-light.svg",
     "backgroundColor": "#F4F1EA",
     "foregroundColor": "#2B2A27",
     "strongColor": "#8E5214",
@@ -18,7 +18,7 @@
   },
   {
     "type": "night",
-    "fileName": "assets/profile-3d-dark.svg",
+    "fileName": "vellum-dark.svg",
     "backgroundColor": "#1C1D1B",
     "foregroundColor": "#DCD8CF",
     "strongColor": "#E2B76F",

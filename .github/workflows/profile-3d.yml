@@ -31,7 +31,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/profile-3d-dark.svg assets/profile-3d-light.svg
+          git add profile-3d-contrib/vellum-dark.svg profile-3d-contrib/vellum-light.svg
           if ! git diff --cached --quiet; then
             git commit -m "chore: update Vellum 3D contribution graphs"
             git push

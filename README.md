@@ -111,9 +111,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/profile-3d-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/profile-3d-light.svg" />
-    <img alt="3D Contribution Graph" src="./assets/profile-3d-light.svg" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/vellum-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./profile-3d-contrib/vellum-light.svg" />
+    <img alt="3D Contribution Graph" src="./profile-3d-contrib/vellum-light.svg" width="100%" />
   </picture>
 </p>
 
