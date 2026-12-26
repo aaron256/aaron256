@@ -47,8 +47,8 @@
 <rect x="89" y="78" width="6" height="32" rx="3" fill="#E6837A" class="eq b5"/>
 <rect x="100" y="78" width="6" height="32" rx="3" fill="#DEB96B" class="eq b6"/>
 
-  <text x="134" y="78" class="mono" font-size="14" font-weight="700" fill="#EEEBE3">Pixel Shiba Afternoon</text>
-  <text x="134" y="99" class="mono" font-size="11" fill="#8D8B82">96 BPM · Cozy Chiptune &amp; Coffee</text>
+  <text x="134" y="78" class="mono" font-size="14" font-weight="700" fill="#EEEBE3">Midnight Vellum Lo-Fi</text>
+  <text x="134" y="99" class="mono" font-size="11" fill="#8D8B82">88 BPM · Warm Rain &amp; Mechanical Keys</text>
 
   <!-- Faux progress bar -->
   <rect x="134" y="112" width="232" height="5" rx="2.5" fill="#252724"/>
@@ -57,12 +57,12 @@
   <!-- Right Bento Card: Daily Dev Fortune / Joke -->
   <rect x="405" y="1" width="434" height="140" rx="12" fill="#1C1D1B" stroke="#383B36" stroke-width="1.5"/>
   <rect x="420" y="14" width="144" height="22" rx="11" fill="#252724" stroke="#383B36" stroke-width="1"/>
-  <text x="434" y="29" class="mono" font-size="10.5" fill="#E2B76F">🎲 像素哲学</text>
-  <text x="822" y="29" text-anchor="end" class="mono" font-size="10.5" fill="#8D8B82">fortune #715</text>
+  <text x="434" y="29" class="mono" font-size="10.5" fill="#E2B76F">🎲 调试玄学</text>
+  <text x="822" y="29" text-anchor="end" class="mono" font-size="10.5" fill="#8D8B82">fortune #716</text>
 
-  <text x="422" y="72" class="sans" font-size="13.5" font-weight="500" fill="#DCD8CF">“如果一个 README 没有会跑的小狗和贪吃蛇，</text>
-  <text x="422" y="96" class="sans" font-size="13.5" font-weight="500" fill="#DCD8CF">那它和普通文档有什么区别？”</text>
+  <text x="422" y="72" class="sans" font-size="13.5" font-weight="500" fill="#DCD8CF">“加了一行 print() 后 Bug 消失了——这叫量子纠缠式编程。”</text>
+  
 
   <line x1="422" y1="114" x2="822" y2="114" stroke="#383B36" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="422" y="130" class="mono" font-size="10.5" fill="#8D8B82">$ daily-refresh · auto-rotated on 2026-12-25</text>
+  <text x="422" y="130" class="mono" font-size="10.5" fill="#8D8B82">$ daily-refresh · auto-rotated on 2026-12-26</text>
 </svg>
